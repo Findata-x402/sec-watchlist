@@ -1,0 +1,7 @@
+# One ticker or 10-digit SEC CIK per line. "#" starts a comment.
+# Only companies the API covers are watched; the others are listed in the report.
+AAPL
+MSFT
+NVDA
+JPM
+BRK.B   # written BRK-B by the API; both work here

@@ -1,0 +1,58 @@
+# The watch, every weekday. Run it from a PRIVATE copy of this repository:
+# your watchlist and what the watch remembers about it stay private.
+#
+# Needs: watchlist.txt and package-lock.json committed, and the repository
+# secret FINDATA_WALLET_PRIVATE_KEY (a dedicated wallet with a few USDC on Base).
+name: watch
+
+on:
+  schedule:
+    - cron: "23 13 * * 1-5" # 13:23 UTC, Monday to Friday
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Two runs at once would both pay for the same companies.
+concurrency:
+  group: findata-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      # The lockfile is what makes this install reproducible: the next step holds a wallet key.
+      - run: npm ci --ignore-scripts
+
+      # What was bought and what was spent today, from the previous run.
+      # Pin this action to a commit, like the two above, before relying on it.
+      - name: Restore the watch state
+        uses: actions/cache/restore@v6
+        with:
+          path: .findata-watch
+          key: findata-watch-state-${{ github.run_id }}
+          restore-keys: findata-watch-state-
+
+      - name: Watch
+        env:
+          FINDATA_WALLET_PRIVATE_KEY: ${{ secrets.FINDATA_WALLET_PRIVATE_KEY }}
+          FINDATA_WEBHOOK_URL: ${{ secrets.FINDATA_WEBHOOK_URL }}
+          FINDATA_MAX_USD_PER_RUN: "0.50"
+          FINDATA_MAX_USD_PER_DAY: "1.00"
+        run: node bin/findata-watch.js watch --events high
+
+      # Saved even when the watch failed: what it bought before failing is not bought again.
+      - name: Save the watch state
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: .findata-watch
+          key: findata-watch-state-${{ github.run_id }}

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "findata": {
+      "command": "npx",
+      "args": ["-y", "findata-x402-mcp"],
+      "env": { "FINDATA_WALLET_PRIVATE_KEY": "${FINDATA_WALLET_PRIVATE_KEY}" }
+    }
+  }
+}

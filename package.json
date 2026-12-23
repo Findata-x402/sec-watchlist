@@ -1,0 +1,39 @@
+{
+  "name": "findata-watch",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pre-trade check and daily watchlist monitor on SEC fundamentals of US listed companies, paid per call in USDC via x402 (findata API).",
+  "type": "module",
+  "bin": {
+    "findata-watch": "bin/findata-watch.js"
+  },
+  "license": "MIT",
+  "keywords": [
+    "x402",
+    "sec",
+    "edgar",
+    "fundamentals",
+    "watchlist",
+    "ai-agents",
+    "usdc",
+    "base"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Findata-x402/sec-watchlist.git"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "check": "node bin/findata-watch.js check",
+    "watch": "node bin/findata-watch.js watch",
+    "new-wallet": "node bin/new-wallet.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@x402/core": "2.33.0",
+    "@x402/evm": "2.33.0",
+    "viem": "2.58.8"
+  }
+}
