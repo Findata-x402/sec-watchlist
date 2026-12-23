@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   watch:
+    # Skipped in the template repository itself, which has no watchlist and no wallet: it runs in your copy.
+    if: github.repository != 'Findata-x402/sec-watchlist'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
